@@ -35,6 +35,9 @@ func CORS(next engine.HandlerFunc) engine.HandlerFunc {
 			c.Header("Access-Control-Allow-Methods", methods)
 			c.Header("Access-Control-Allow-Headers", headers)
 			c.Header("Access-Control-Max-Age", maxAge)
+			if allowed != "*" {
+				c.Header("Access-Control-Allow-Credentials", "true")
+			}
 		}
 
 		// Handle preflight
