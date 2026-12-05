@@ -25,6 +25,7 @@ Note the app's root `middleware/` is a different package from the framework's `i
 | `server`      | `http.Server` lifecycle: graceful shutdown, `/probe/live`, `/probe/ready`            |
 | `config`      | `.env` loading, `Getenv` with fallback                                               |
 | `database`    | optional GORM connection (Postgres/MySQL/MariaDB via `DATABASE_DSN`)                 |
+| `nats`        | optional NATS core pub/sub connection via `NATS_URI` (drained on shutdown)           |
 | `logger`      | `slog` setup, JSON to stdout, level from `ENV`                                       |
 
 ## Off-limits for app developers
@@ -61,6 +62,7 @@ r.Get("/users/{id}", func(c *engine.Context) {
 - **Status only**: `c.Status(code)`
 - **Per-request state**: `c.Set(key, val)` / `c.Get(key)` / `c.MustGet(key)` — not a global map, scoped to the request
 - **Built-in services**: `c.Import("db")` returns `*gorm.DB` (nil if `DATABASE_DSN` unset) — don't import `internal/database` directly from app code, go through `Import`
+- **NATS**: `c.Import("nats")` returns `*nats.Conn` from `github.com/nats-io/nats.go` (nil if `NATS_URI` unset) — core pub/sub and request/reply; for JetStream call `jetstream.New(nc)` in app code. Subscriptions are app-owned: set them up in a new `main`-package file, not in `internal/`
 
 ### Middleware
 

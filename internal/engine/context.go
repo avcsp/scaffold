@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"scaffold/internal/database"
+	"scaffold/internal/nats"
 )
 
 // HandlerFunc is the scaffold handler signature.
@@ -30,11 +31,15 @@ func New(w http.ResponseWriter, r *http.Request) *Context {
 }
 
 // Import returns a built-in service by name. Panics if the name is unknown.
-// Supported: "db" returns *gorm.DB (nil if DATABASE_DSN was not configured).
+// Supported:
+//   - "db" returns *gorm.DB (nil if DATABASE_DSN was not configured).
+//   - "nats" returns *nats.Conn (nil if NATS_URI was not configured).
 func (c *Context) Import(name string) any {
 	switch name {
 	case "db":
 		return database.Instance()
+	case "nats":
+		return nats.Instance()
 	default:
 		panic("engine: unknown import '" + name + "'")
 	}
